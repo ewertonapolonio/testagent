@@ -1,0 +1,19 @@
+# Configurações do Sistema de Geração de Testes
+# Renomeie este arquivo para .env e preencha com suas credenciais reais
+# NÃO COMMITAR o arquivo .env - Adicione ao .gitignore
+
+# Configurações do Projeto
+PROJECT_NAME=MeuProjeto
+SOURCES_PATH=../src
+TESTS_PATH=./tests
+MAX_FILES_PER_RUN=3
+
+# Credenciais do StackSpot
+STACKSPOT_CLIENT_ID=seu_client_id_aqui
+STACKSPOT_CLIENT_SECRET=seu_client_secret_aqui
+
+# ID do Agente (extraído da URL)
+STACKSPOT_AGENT_ID=seu_agent_id_aqui
+
+# URL base do StackSpot (freemium)
+STACKSPOT_BASE_URL=https://genai-inference-app.stackspot.com/v1/agent
