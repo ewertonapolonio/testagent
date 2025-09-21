@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Geração de Testes Unitários</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .status-section {
+            background: #fff;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+        }
+
+        .status-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .log {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px;
+            border: 2px dashed #4facfe;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            background: #f0f8ff;
+            border-color: #00f2fe;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Sistema de Geração de Testes Unitários</h1>
+            <p>Gere testes unitários automaticamente para seus projetos Swift usando IA</p>
+        </div>
+
+        <div class="content">
+            <form id="configForm">
+                <div class="form-section">
+                    <h2>📁 Configurações do Projeto</h2>
+                    
+                    <div class="form-group">
+                        <label for="projectName">Nome do Projeto:</label>
+                        <input type="text" id="projectName" name="projectName" value="MeuProjeto" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sourcesPath">Caminho dos Arquivos Fonte:</label>
+                        <input type="text" id="sourcesPath" name="sourcesPath" value="../src" required>
+                        <small style="color: #666; font-size: 12px;">Digite o caminho completo para a pasta dos arquivos fonte do seu projeto</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="testsPath">Caminho dos Testes:</label>
+                        <input type="text" id="testsPath" name="testsPath" value="./tests" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxFiles">Máximo de Arquivos por Execução:</label>
+                        <input type="number" id="maxFiles" name="maxFiles" value="3" min="1" max="10" required>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>🔑 Credenciais do StackSpot</h2>
+                    
+                    <div class="form-group">
+                        <label for="clientId">Client ID:</label>
+                        <input type="text" id="clientId" name="clientId" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientSecret">Client Secret:</label>
+                        <input type="password" id="clientSecret" name="clientSecret" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="agentId">Agent ID:</label>
+                        <input type="text" id="agentId" name="agentId" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="baseUrl">Base URL:</label>
+                        <input type="text" id="baseUrl" name="baseUrl" value="https://genai-inference-app.stackspot.com/v1/agent" required>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>⚙️ Ações</h2>
+                    <button type="button" class="btn" onclick="testConnection()">🔍 Testar Conexão</button>
+                    <button type="button" class="btn btn-secondary" onclick="startGeneration()">🚀 Iniciar Geração</button>
+                    <button type="button" class="btn btn-secondary" onclick="stopGeneration()">⏹️ Parar</button>
+                </div>
+            </form>
+
+            <div class="status-section">
+                <h3>📊 Status da Execução</h3>
+                <div id="log" class="log">Aguardando execução...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let eventSource = null;
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            document.querySelector('.status-section').insertBefore(alertDiv, document.getElementById('log'));
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        function addLog(message) {
+            const log = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            log.textContent += `[${timestamp}] ${message}\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function testConnection() {
+            const formData = new FormData(document.getElementById('configForm'));
+            const config = Object.fromEntries(formData.entries());
+            
+            addLog('🔍 Testando conexão com o StackSpot...');
+            
+            fetch('/test-connection', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(config)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('✅ Conexão testada com sucesso!', 'success');
+                    addLog('✅ Conexão estabelecida com sucesso');
+                } else {
+                    showAlert(`❌ Erro na conexão: ${data.error}`, 'error');
+                    addLog(`❌ Erro: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                showAlert(`❌ Erro na requisição: ${error.message}`, 'error');
+                addLog(`❌ Erro na requisição: ${error.message}`);
+            });
+        }
+
+        function startGeneration() {
+            if (isRunning) {
+                showAlert('⚠️ Geração já está em execução', 'info');
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('configForm'));
+            const config = Object.fromEntries(formData.entries());
+            
+            isRunning = true;
+            document.getElementById('log').textContent = '';
+            
+            addLog('🚀 Iniciando geração de testes...');
+            showAlert('🚀 Geração de testes iniciada!', 'info');
+            
+            // Inicia o processo
+            fetch('/start-generation', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(config)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addLog('✅ Processo iniciado com sucesso');
+                    // Inicia o SSE para acompanhar o progresso
+                    startSSE();
+                } else {
+                    showAlert(`❌ Erro ao iniciar: ${data.error}`, 'error');
+                    addLog(`❌ Erro: ${data.error}`);
+                    isRunning = false;
+                }
+            })
+            .catch(error => {
+                showAlert(`❌ Erro na requisição: ${error.message}`, 'error');
+                addLog(`❌ Erro na requisição: ${error.message}`);
+                isRunning = false;
+            });
+        }
+
+        function startSSE() {
+            eventSource = new EventSource('/stream');
+            
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'log') {
+                    addLog(data.message);
+                } else if (data.type === 'complete') {
+                    addLog('🎉 Processo concluído!');
+                    showAlert('🎉 Geração de testes concluída!', 'success');
+                    isRunning = false;
+                    eventSource.close();
+                } else if (data.type === 'error') {
+                    addLog(`❌ Erro: ${data.message}`);
+                    showAlert(`❌ Erro: ${data.message}`, 'error');
+                    isRunning = false;
+                    eventSource.close();
+                }
+            };
+            
+            eventSource.onerror = function(event) {
+                addLog('❌ Erro na conexão com o servidor');
+                isRunning = false;
+                eventSource.close();
+            };
+        }
+
+        function stopGeneration() {
+            if (!isRunning) {
+                showAlert('⚠️ Nenhuma geração em execução', 'info');
+                return;
+            }
+            
+            fetch('/stop-generation', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addLog('⏹️ Geração interrompida pelo usuário');
+                    showAlert('⏹️ Geração interrompida', 'info');
+                }
+            });
+            
+            isRunning = false;
+            if (eventSource) {
+                eventSource.close();
+            }
+        }
+
+
+        // Função para salvar configurações no localStorage
+        function saveConfig() {
+            const formData = new FormData(document.getElementById('configForm'));
+            const config = Object.fromEntries(formData.entries());
+            localStorage.setItem('testGeneratorConfig', JSON.stringify(config));
+        }
+
+        // Função para carregar configurações do localStorage
+        function loadConfig() {
+            const savedConfig = localStorage.getItem('testGeneratorConfig');
+            if (savedConfig) {
+                const config = JSON.parse(savedConfig);
+                Object.keys(config).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = config[key];
+                    }
+                });
+            }
+        }
+
+        // Adiciona event listeners para salvar automaticamente quando os campos mudarem
+        function setupAutoSave() {
+            const form = document.getElementById('configForm');
+            const inputs = form.querySelectorAll('input, textarea, select');
+            
+            inputs.forEach(input => {
+                input.addEventListener('input', saveConfig);
+                input.addEventListener('change', saveConfig);
+            });
+        }
+
+        // Carrega configurações salvas
+        window.onload = function() {
+            // Primeiro carrega do localStorage
+            loadConfig();
+            
+            // Depois tenta carregar do servidor (se existir)
+            fetch('/get-config')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Só sobrescreve se não houver dados salvos localmente
+                    const savedConfig = localStorage.getItem('testGeneratorConfig');
+                    if (!savedConfig) {
+                        Object.keys(data.config).forEach(key => {
+                            const element = document.getElementById(key);
+                            if (element) {
+                                element.value = data.config[key];
+                            }
+                        });
+                        // Salva as configurações do servidor no localStorage
+                        saveConfig();
+                    }
+                }
+            })
+            .catch(error => {
+                console.log('Não foi possível carregar configurações do servidor:', error);
+            });
+            
+            // Configura o auto-save
+            setupAutoSave();
+        };
+    </script>
+</body>
+</html>

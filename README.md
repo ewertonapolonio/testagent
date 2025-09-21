@@ -7,12 +7,40 @@ Este sistema utiliza o agente do StackSpot para gerar automaticamente testes uni
 ```
 stktest/
 ├── createtests.py          # Script principal para gerar testes
+├── web_server.py           # Servidor web Flask
+├── templates/
+│   └── index.html          # Interface web
 ├── helpers.py              # Funções auxiliares (autenticação, requests, etc.)
+├── config.py               # Configurações centralizadas
 ├── agent_prompt.md         # Prompt detalhado para o agente do StackSpot
+├── start_web.sh            # Script para iniciar servidor web
 └── README.md              # Este arquivo
 ```
 
 ## 🚀 Como Usar
+
+### Opção 1: Interface Web (Recomendado)
+
+```bash
+cd stktest
+
+# Iniciar servidor web
+./start_web.sh
+```
+
+Depois acesse: **http://localhost:5001**
+
+#### 🌐 Funcionalidades da Interface Web:
+
+- ✅ **Configuração Visual**: Interface amigável para configurar o projeto
+- ✅ **Seletor de Pasta Nativo**: Usa o diálogo nativo do sistema para selecionar pastas
+- ✅ **Teste de Conexão**: Testa credenciais do StackSpot antes de executar
+- ✅ **Monitoramento em Tempo Real**: Acompanha logs e progresso ao vivo
+- ✅ **Console Limpo**: Saída direta do processo de geração
+- ✅ **Controle de Execução**: Iniciar/parar o processo facilmente
+- ✅ **Logs Detalhados**: Visualização completa do processo
+
+### Opção 2: Script Direto
 
 ### 1. Configuração do Ambiente Virtual
 
@@ -186,6 +214,8 @@ Os testes seguem as melhores práticas do iOS/Swift:
 - `keyring>=23.0.0` - Para gerenciamento de credenciais
 - `pandas>=1.5.0` - Para processamento de dados
 - `openpyxl>=3.0.0` - Para leitura de arquivos Excel
+- `flask>=2.3.0` - Para servidor web
+- `flask-cors>=4.0.0` - Para CORS no servidor web
 
 ### Instalação Automática
 Todos os pacotes são instalados automaticamente com:
